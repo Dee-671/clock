@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Chronos - A premium dashboard-style digital clock app featuring responsive glassmorphic cards, synthesized Web Audio chime, customizable theme options, and stopwatch.">
+  <title>Chronos - Premium Digital Clock Dashboard</title>
+  
+  <!-- Google Fonts for Modern Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="dark-theme">
+  <!-- Floating Exit Zen Mode Button -->
+  <button id="exit-zen-btn" class="btn-icon floating-exit hidden" onclick="toggleZenMode()" aria-label="Exit Zen Mode">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="theme-icon">
+      <path d="M4 14h6v6m10-6h-6v6M4 10h6V4m10 6h-6V4"></path>
+    </svg>
+  </button>
+
+  <!-- Decorative Ambient Blur Blobs -->
+  <div class="ambient-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <!-- Primary Dashboard Container -->
+  <div class="dashboard-container">
+    
+    <!-- Dashboard Header -->
+    <header class="dashboard-header">
+      <div class="brand">
+        <svg class="icon-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+        <h1 id="app-title">CHRONOS</h1>
+      </div>
+      <div class="header-right">
+        <div id="greeting-wrapper">
+          <span id="greeting-message">Welcome</span>
+          <span id="calendar-date" class="date-text">Loading date...</span>
+        </div>
+        <button id="theme-toggle" class="btn-icon" aria-label="Toggle Theme" onclick="toggleTheme()">
+          <svg id="theme-icon-sun" class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg id="theme-icon-moon" class="theme-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        <button id="zen-toggle" class="btn-icon" aria-label="Toggle Zen Mode" onclick="toggleZenMode()">
+          <svg class="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Grid Content Area -->
+    <main class="dashboard-grid">
+      
+      <!-- Card 1: Clock Widget (Primary) -->
+      <section class="card clock-card" id="card-clock">
+        <div class="glow-underlay" id="clock-glow"></div>
+        <div class="clock-display-wrapper">
+          <div id="clock" class="digital-display animate-pulse">
+            <span id="hours" class="time-part">00</span>
+            <span class="colon">:</span>
+            <span id="minutes" class="time-part">00</span>
+            <span class="colon seconds-colon">:</span>
+            <span id="seconds" class="time-part">00</span>
+          </div>
+          <div class="ampm-container">
+            <span id="ampm" class="ampm-tag">AM</span>
+          </div>
+        </div>
+
+        <hr class="card-divider alarm-divider">
+
+        <!-- Alarm Section Inside Clock Card -->
+        <div class="clock-alarms-section">
+          <!-- Alarm Creator Form -->
+          <div class="alarm-creator">
+            <div class="alarm-time-inputs">
+              <select id="alarm-hour" class="suboption-select mini-select" aria-label="Alarm Hour">
+                <option value="12">12</option>
+                <option value="01">01</option>
+                <option value="02">02</option>
+                <option value="03">03</option>
+                <option value="04">04</option>
+                <option value="05">05</option>
+                <option value="06">06</option>
+                <option value="07">07</option>
+                <option value="08">08</option>
+                <option value="09">09</option>
+                <option value="10">10</option>
+                <option value="11">11</option>
+              </select>
+              <span class="colon">:</span>
+              <select id="alarm-minute" class="suboption-select mini-select" aria-label="Alarm Minute">
+                <!-- Dynamically populated in JS -->
+              </select>
+              <select id="alarm-ampm" class="suboption-select ampm-select" aria-label="Alarm AM/PM">
+                <option value="AM">AM</option>
+                <option value="PM">PM</option>
+              </select>
+            </div>
+            <div class="alarm-label-input-wrapper">
+              <input type="text" id="alarm-label" class="alarm-label-input" placeholder="Alarm Label (e.g. Wake Up)" autocomplete="off">
+              <button class="btn btn-primary btn-add-alarm" onclick="addAlarm()">Add</button>
+            </div>
+          </div>
+
+          <div class="alarms-list-wrapper">
+            <ul id="alarms-list" class="alarms-list">
+              <!-- Dynamic alarms rendered here -->
+            </ul>
+          </div>
+        </div>
+
+        <div class="card-footer">
+          <span class="status-indicator live">Live Updates</span>
+        </div>
+      </section>
+
+      <!-- Card 5: World Clocks & Timezones -->
+      <section class="card timezone-card" id="card-timezones">
+        <div class="card-header">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="card-icon">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="2" y1="12" x2="22" y2="12"></line>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+          </svg>
+          <h2>World Clock</h2>
+        </div>
+
+        <div class="timezone-selector-wrapper">
+          <label for="tz-search-input" class="tz-label">Primary Timezone</label>
+          <div class="search-container">
+            <input type="text" id="tz-search-input" placeholder="Search country or city..." oninput="filterTimezones()" onfocus="showTimezoneDropdown()" onkeydown="handleSearchKeydown(event)" autocomplete="off">
+            <div class="search-icon-btn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="search-icon">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+            </div>
+            <div id="tz-search-results" class="search-results-dropdown hidden"></div>
+          </div>
+        </div>
+
+        <div class="world-clocks-list">
+          <!-- London Clock -->
+          <div class="world-clock-item" onclick="selectTimezonePreset('Europe/London')" title="Set London as primary timezone">
+            <div class="world-clock-info">
+              <span class="world-clock-city">London</span>
+              <span class="world-clock-tz-name">BST/GMT</span>
+            </div>
+            <span id="wc-london" class="world-clock-time tech-font">00:00 AM</span>
+          </div>
+
+          <!-- New York Clock -->
+          <div class="world-clock-item" onclick="selectTimezonePreset('America/New_York')" title="Set New York as primary timezone">
+            <div class="world-clock-info">
+              <span class="world-clock-city">New York</span>
+              <span class="world-clock-tz-name">EDT/EST</span>
+            </div>
+            <span id="wc-newyork" class="world-clock-time tech-font">00:00 AM</span>
+          </div>
+
+          <!-- Tokyo Clock -->
+          <div class="world-clock-item" onclick="selectTimezonePreset('Asia/Tokyo')" title="Set Tokyo as primary timezone">
+            <div class="world-clock-info">
+              <span class="world-clock-city">Tokyo</span>
+              <span class="world-clock-tz-name">JST</span>
+            </div>
+            <span id="wc-tokyo" class="world-clock-time tech-font">00:00 AM</span>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- Stopwatch & Timer Column Stack -->
+      <div class="stopwatch-timer-stack">
+        <!-- Card 3: Stopwatch Widget -->
+        <section class="card stopwatch-card" id="card-stopwatch">
+          <div class="card-header">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="card-icon">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <h2>Stopwatch</h2>
+          </div>
+          
+          <div class="stopwatch-display">
+            <span id="sw-time" class="tech-font">00:00.00</span>
+          </div>
+
+          <div class="stopwatch-controls">
+            <button id="sw-start" class="btn btn-primary" onclick="toggleStopwatch()">
+              <span id="sw-start-text">Start</span>
+            </button>
+            <button id="sw-lap" class="btn btn-secondary" onclick="addLap()" disabled>
+              <span>Lap</span>
+            </button>
+            <button id="sw-reset" class="btn btn-secondary" onclick="resetStopwatch()" disabled>
+              <span>Reset</span>
+            </button>
+          </div>
+
+          <!-- Stopwatch Stats Dashboard -->
+          <div id="sw-stats" class="stopwatch-stats hidden">
+            <div class="stat-box">
+              <span class="stat-lbl">Fastest</span>
+              <span id="sw-stat-fastest" class="stat-val tech-font-mini">-:--.--</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-lbl">Slowest</span>
+              <span id="sw-stat-slowest" class="stat-val tech-font-mini">-:--.--</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-lbl">Average</span>
+              <span id="sw-stat-avg" class="stat-val tech-font-mini">-:--.--</span>
+            </div>
+          </div>
+
+          <div class="stopwatch-laps-wrapper">
+            <ul id="sw-laps" class="laps-list">
+              <!-- Dynamic lap elements added here -->
+            </ul>
+          </div>
+        </section>
+
+        <!-- Card 6: Countdown Timer Widget -->
+        <section class="card timer-card" id="card-timer">
+          <div class="card-header">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="card-icon">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <h2>Countdown Timer</h2>
+          </div>
+
+          <div class="timer-display-container">
+            <input type="number" id="tm-input-min" class="timer-box-input tech-font" value="05" min="0" max="99" oninput="setTimerFromInputs()" onblur="formatTimerInputsOnBlur()">
+            <span class="timer-colon tech-font">:</span>
+            <input type="number" id="tm-input-sec" class="timer-box-input tech-font" value="00" min="0" max="59" oninput="setTimerFromInputs()" onblur="formatTimerInputsOnBlur()">
+          </div>
+
+          <!-- Timer Presets -->
+          <div class="timer-presets">
+            <button class="btn btn-mini" onclick="adjustTimer(60)">+1m</button>
+            <button class="btn btn-mini" onclick="adjustTimer(300)">+5m</button>
+            <button class="btn btn-mini" onclick="adjustTimer(600)">+10m</button>
+            <button class="btn btn-mini" onclick="adjustTimer(1500)">+25m</button>
+          </div>
+
+          <!-- Timer Controls -->
+          <div class="timer-controls">
+            <button id="tm-start" class="btn btn-primary" onclick="toggleTimer()">
+              <span id="tm-start-text">Start</span>
+            </button>
+            <button id="tm-reset" class="btn btn-secondary" onclick="resetTimer()" disabled>
+              <span>Reset</span>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Card 2: Time Tracker Metrics -->
+      <section class="card metrics-card" id="card-metrics">
+        <div class="card-header">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="card-icon">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+          <h2>Time Progression</h2>
+        </div>
+        
+        <div class="metrics-list">
+          <!-- Day Progress -->
+          <div class="metric-item">
+            <div class="metric-meta">
+              <span>Day Complete</span>
+              <span id="pct-day" class="percentage-lbl">0%</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div id="bar-day" class="progress-bar-fill fill-day" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Hour Progress -->
+          <div class="metric-item">
+            <div class="metric-meta">
+              <span>Hour Complete</span>
+              <span id="pct-hour" class="percentage-lbl">0%</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div id="bar-hour" class="progress-bar-fill fill-hour" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Minute Progress -->
+          <div class="metric-item">
+            <div class="metric-meta">
+              <span>Minute Complete</span>
+              <span id="pct-minute" class="percentage-lbl">0%</span>
+            </div>
+            <div class="progress-bar-bg">
+              <div id="bar-minute" class="progress-bar-fill fill-minute" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Card 4: Control Center / Settings -->
+      <section class="card settings-card" id="card-settings">
+        <div class="card-header">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="card-icon">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <h2>Preferences</h2>
+        </div>
+
+        <div class="settings-list">
+          <!-- Toggle 12/24 Hours -->
+          <div class="setting-item">
+            <div class="setting-info-wrapper">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="setting-icon">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+              <div class="setting-info">
+                <span class="setting-title">12-Hour Format</span>
+                <span class="setting-desc">Use 12h format (AM/PM) instead of 24h</span>
+              </div>
+            </div>
+            <label class="switch-container">
+              <input type="checkbox" id="format-toggle" onchange="toggleFormat()" checked>
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+
+          <!-- Toggle Seconds -->
+          <div class="setting-item">
+            <div class="setting-info-wrapper">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="setting-icon">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 14 15 11"></polyline>
+                <line x1="12" y1="2" x2="12" y2="4"></line>
+              </svg>
+              <div class="setting-info">
+                <span class="setting-title">Show Seconds</span>
+                <span class="setting-desc">Display seconds counter in the main clock</span>
+              </div>
+            </div>
+            <label class="switch-container">
+              <input type="checkbox" id="seconds-toggle" onchange="toggleSeconds()" checked>
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+
+          <!-- Toggle Glow -->
+          <div class="setting-item">
+            <div class="setting-info-wrapper">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="setting-icon">
+                <path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .5 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"></path>
+                <path d="M9 18h6"></path>
+                <path d="M10 22h4"></path>
+              </svg>
+              <div class="setting-info">
+                <span class="setting-title">Glow Effect</span>
+                <span class="setting-desc">Show neon background glow behind clock</span>
+              </div>
+            </div>
+            <label class="switch-container">
+              <input type="checkbox" id="glow-toggle" onchange="toggleGlow()" checked>
+              <span class="switch-slider"></span>
+            </label>
+          </div>
+
+          <!-- Toggle Hourly Chime -->
+          <div class="setting-item flex-column-setting">
+            <div class="setting-row-main">
+              <div class="setting-info-wrapper">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="setting-icon">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                </svg>
+                <div class="setting-info">
+                  <span class="setting-title">Hourly Chime</span>
+                  <span class="setting-desc">Synthesize synth chime note on the hour</span>
+                </div>
+              </div>
+              <div class="setting-controls">
+                <button id="btn-test-chime" class="btn-mini-icon" onclick="triggerTestChime()" aria-label="Test Chime Sound">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mini-icon">
+                    <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                    <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                  </svg>
+                </button>
+                <label class="switch-container">
+                  <input type="checkbox" id="chime-toggle" onchange="toggleChime()">
+                  <span class="switch-slider"></span>
+                </label>
+              </div>
+            </div>
+            
+            <!-- Chime Sub-options (Sound Type & Volume) -->
+            <div id="chime-suboptions" class="setting-suboptions hidden">
+              <div class="suboption-item">
+                <label for="chime-profile-select">Sound Profile</label>
+                <select id="chime-profile-select" class="suboption-select" onchange="changeChimeProfile()">
+                  <option value="chord">Prism Chord (Default)</option>
+                  <option value="beep">Digital Beep</option>
+                  <option value="woodblock">Soft Woodblock</option>
+                  <option value="marimba">Mellow Marimba</option>
+                  <option value="bowl">Zen Singing Bowl</option>
+                  <option value="laser">Retro Arcade Laser</option>
+                </select>
+              </div>
+              <div class="suboption-item">
+                <label for="chime-volume-slider">Volume (<span id="chime-volume-lbl">50%</span>)</label>
+                <input type="range" id="chime-volume-slider" class="suboption-range" min="0" max="100" value="50" oninput="changeChimeVolume(this.value)">
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Dashboard Footer -->
+    <footer class="dashboard-footer">
+      <p>&copy; 2026 Chronos. All rights reserved. Crafted for visual precision.</p>
+    </footer>
+  </div>
+
+  <!-- Alarm Trigger Modal Overlay -->
+  <div id="alarm-modal" class="alarm-modal-overlay">
+    <div class="alarm-modal-card">
+      <div class="alarm-modal-glow"></div>
+      <div class="alarm-bell-icon-wrapper">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="alarm-modal-icon">
+          <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+        </svg>
+      </div>
+      <h2 id="alarm-modal-time">07:00 AM</h2>
+      <p id="alarm-modal-label">Wake Up</p>
+      <div class="alarm-modal-controls">
+        <button class="btn btn-primary" onclick="snoozeAlarm()">Snooze (5m)</button>
+        <button class="btn btn-secondary" onclick="dismissAlarm()">Dismiss</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
